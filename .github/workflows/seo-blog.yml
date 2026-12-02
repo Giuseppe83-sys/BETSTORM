@@ -34,21 +34,42 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Verifica martedì ore 09 italiane
+      - name: Verifica evento e fuso orario
         id: orario
         env:
           EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
         shell: bash
         run: |
           python3 - <<'PY'
           import os
           from datetime import datetime
           from zoneinfo import ZoneInfo
+
           local = datetime.now(ZoneInfo('Europe/Rome'))
-          ok = os.environ['EVENT_NAME'] == 'workflow_dispatch' or (local.weekday() == 1 and 9 <= local.hour < 12)
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f'publish={str(ok).lower()}\n')
-          print(f'Ora italiana: {local.isoformat()}; esegui: {ok}')
+          event = os.environ.get('EVENT_NAME', '')
+          schedule = os.environ.get('SCHEDULE_CRON', '')
+
+          # GitHub usa cron UTC. Roma è UTC+2 in estate e UTC+1 in inverno.
+          # Accettiamo lo schedule corretto anche se GitHub lo avvia in ritardo.
+          offset_hours = int(local.utcoffset().total_seconds() // 3600)
+          expected_cron = {2: '0 7 * * 2', 1: '0 8 * * 2'}.get(offset_hours)
+
+          if event == 'workflow_dispatch':
+              ok = True
+          elif event == 'schedule':
+              ok = schedule == expected_cron
+          else:
+              ok = False
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              f.write(f'publish={str(ok).lower()}\\n')
+
+          print(
+              f'Ora italiana: {local.isoformat()}; evento: {event}; '
+              f'cron: {schedule!r}; cron atteso: {expected_cron!r}; '
+              f'esegui: {ok}'
+          )
           PY
 
       - name: Genera o aggiorna articolo, indice e sitemap
