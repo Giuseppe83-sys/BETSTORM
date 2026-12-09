@@ -63,7 +63,7 @@ jobs:
               ok = False
 
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
-              f.write(f'publish={str(ok).lower()}\\n')
+              f.write(f'publish={str(ok).lower()}\n')
 
           print(
               f'Ora italiana: {local.isoformat()}; evento: {event}; '
