@@ -28,6 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+          fetch-depth: 0
 
       - name: Configura Python
         uses: actions/setup-python@v5
@@ -88,13 +89,27 @@ jobs:
       - name: Pubblica su main
         if: steps.orario.outputs.publish == 'true'
         shell: bash
+            - name: Pubblica su main
+        if: steps.orario.outputs.publish == 'true'
+        shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
           git add blog/*.html blog/articles-index.json sitemap.xml
+
           if git diff --cached --quiet; then
-            echo 'Nessuna modifica: articolo settimanale già pubblicato.'
+            echo 'Nessuna modifica da pubblicare.'
             exit 0
           fi
+
           git commit -m 'Pubblica automaticamente blog calcio settimanale'
+
+          # Recupera eventuali modifiche arrivate su GitHub.
+          git fetch origin main
+
+          # Integra le modifiche senza sovrascrivere il repository.
+          git rebase origin/main
+
+          # Pubblica il risultato aggiornato.
           git push origin HEAD:main
