@@ -72,7 +72,6 @@ jobs:
               f'esegui: {ok}'
           )
           PY
-
       - name: Genera o aggiorna articolo, indice e sitemap
         if: steps.orario.outputs.publish == 'true'
         env:
