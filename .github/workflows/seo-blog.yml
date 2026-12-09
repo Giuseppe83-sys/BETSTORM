@@ -86,10 +86,7 @@ jobs:
             python3 scripts/genera_blog.py
           fi
 
-      - name: Pubblica su main
-        if: steps.orario.outputs.publish == 'true'
-        shell: bash
-            - name: Pubblica su main
+        - name: Pubblica su main
         if: steps.orario.outputs.publish == 'true'
         shell: bash
         run: |
